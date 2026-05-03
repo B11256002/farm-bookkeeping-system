@@ -113,7 +113,7 @@ const AppContent = () => {
                 系統正常運作
               </span>
               <span className="hidden sm:inline text-slate-300">|</span>
-              <span>© 2024 版權所有</span>
+              <span></span>
             </div>
           </div>
         </div>
