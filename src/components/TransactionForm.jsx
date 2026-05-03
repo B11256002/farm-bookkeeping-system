@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { db, COLLECTIONS, DEFAULT_CATEGORIES } from '../firebase'
 import { collection, addDoc, updateDoc, doc, Timestamp } from 'firebase/firestore'
 import { format } from 'date-fns'
-import { X, Plus, Save, Loader2, CheckCircle, ArrowRight } from 'lucide-react'
+import { X, Plus, Save, Loader2, CheckCircle, ArrowRight, Calculator, Calendar, Tag, FileText } from 'lucide-react'
 
 const TransactionForm = ({ editingTransaction, onCancelEdit, onSuccess }) => {
   const [formData, setFormData] = useState({
@@ -52,14 +52,12 @@ const TransactionForm = ({ editingTransaction, onCancelEdit, onSuccess }) => {
     e.preventDefault()
     setError('')
     
-    // 驗證
     if (!formData.amount || Number(formData.amount) <= 0) {
       setError('請輸入有效的金額')
       return
     }
 
     setLoading(true)
-    console.log('開始儲存...')
 
     try {
       const selectedCategory = categories.find(c => c.id === formData.category)
@@ -74,30 +72,18 @@ const TransactionForm = ({ editingTransaction, onCancelEdit, onSuccess }) => {
         updatedAt: Timestamp.now()
       }
 
-      console.log('準備儲存到 Firestore...')
-      console.log('資料:', transactionData)
-      console.log('集合:', COLLECTIONS.TRANSACTIONS)
-
-      let result
       if (editingTransaction) {
-        console.log('執行 updateDoc...')
-        const docRef = doc(db, COLLECTIONS.TRANSACTIONS, editingTransaction.id)
-        console.log('文件路徑:', docRef.path)
-        await updateDoc(docRef, transactionData)
-        console.log('更新成功')
+        await updateDoc(
+          doc(db, COLLECTIONS.TRANSACTIONS, editingTransaction.id),
+          transactionData
+        )
       } else {
-        console.log('執行 addDoc...')
-        const collectionRef = collection(db, COLLECTIONS.TRANSACTIONS)
-        console.log('集合路徑:', collectionRef.path)
-        result = await addDoc(collectionRef, transactionData)
-        console.log('新增成功, ID:', result.id)
+        await addDoc(collection(db, COLLECTIONS.TRANSACTIONS), transactionData)
       }
 
-      console.log('設定狀態: loading=false, isSaved=true')
       setLoading(false)
       setIsSaved(true)
       
-      // 重置表單
       setFormData({
         type: 'income',
         category: DEFAULT_CATEGORIES.income[0]?.id || '',
@@ -107,35 +93,13 @@ const TransactionForm = ({ editingTransaction, onCancelEdit, onSuccess }) => {
       })
 
     } catch (err) {
-      console.error('❌ 儲存錯誤:', err)
-      console.error('錯誤代碼:', err.code)
-      console.error('錯誤訊息:', err.message)
-      console.error('完整錯誤:', err)
-      
-      let errorMsg = '儲存失敗'
-      
-      if (err.code === 'permission-denied') {
-        errorMsg = '❌ Firebase 權限不足。請檢查 Firestore 安全規則是否允許寫入。'
-      } else if (err.code === 'unauthenticated') {
-        errorMsg = '❌ 未登入 Firebase。'
-      } else if (err.code === 'invalid-argument') {
-        errorMsg = '❌ 資料格式錯誤: ' + err.message
-      } else if (err.code === 'not-found') {
-        errorMsg = '❌ 找不到集合或文件。'
-      } else if (err.message) {
-        errorMsg = '❌ 錯誤: ' + err.message
-      }
-      
-      setError(errorMsg)
+      setError('儲存失敗: ' + err.message)
       setLoading(false)
     }
   }
 
   const handleGoToDashboard = () => {
-    console.log('點擊返回總覽')
-    if (onSuccess) {
-      onSuccess()
-    }
+    if (onSuccess) onSuccess()
   }
 
   const handleAddAnother = () => {
@@ -150,34 +114,34 @@ const TransactionForm = ({ editingTransaction, onCancelEdit, onSuccess }) => {
     }))
   }
 
-  // 成功後顯示選項畫面
+  // 成功畫面
   if (isSaved) {
     return (
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden animate-fade-in">
-        <div className="p-8 text-center">
-          <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <CheckCircle className="w-8 h-8 text-emerald-600" />
+      <div className="glass-card rounded-3xl overflow-hidden animate-fade-in">
+        <div className="p-10 text-center">
+          <div className="w-20 h-20 bg-gradient-to-br from-emerald-100 to-emerald-200 rounded-full flex items-center justify-center mx-auto mb-6 animate-float">
+            <CheckCircle className="w-10 h-10 text-emerald-600" />
           </div>
-          <h3 className="text-xl font-bold text-slate-800 mb-2">
+          <h3 className="text-2xl font-bold text-slate-800 mb-2">
             {editingTransaction ? '更新成功！' : '新增成功！'}
           </h3>
-          <p className="text-slate-500 mb-6">
-            資料已儲存到 Firebase
+          <p className="text-slate-500 mb-8">
+            您的收支紀錄已儲存到 Firebase
           </p>
           
-          <div className="space-y-3">
+          <div className="space-y-3 max-w-xs mx-auto">
             <button
               onClick={handleGoToDashboard}
-              className="w-full py-3 px-4 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-xl flex items-center justify-center gap-2 transition-colors"
+              className="w-full py-3.5 px-4 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/30"
             >
               <span>返回總覽儀表板</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-5 h-5" />
             </button>
             
             {!editingTransaction && (
               <button
                 onClick={handleAddAnother}
-                className="w-full py-3 px-4 border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium rounded-xl transition-colors"
+                className="w-full py-3.5 px-4 bg-white border-2 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 text-slate-700 font-semibold rounded-xl transition-all"
               >
                 再新增一筆
               </button>
@@ -189,25 +153,46 @@ const TransactionForm = ({ editingTransaction, onCancelEdit, onSuccess }) => {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden animate-fade-in">
-      <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-slate-800">
-          {editingTransaction ? '編輯紀錄' : '新增收支'}
-        </h3>
-        {editingTransaction && (
-          <button
-            onClick={onCancelEdit}
-            className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
-          >
-            <X className="w-5 h-5 text-slate-500" />
-          </button>
-        )}
+    <div className="glass-card rounded-3xl overflow-hidden animate-fade-in">
+      {/* 標題區塊 */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-emerald-500 to-teal-600 px-6 py-5">
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute -top-10 -right-10 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
+        </div>
+        <div className="relative z-10 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+              {editingTransaction ? (
+                <Save className="w-5 h-5 text-white" />
+              ) : (
+                <Plus className="w-5 h-5 text-white" />
+              )}
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-white">
+                {editingTransaction ? '編輯紀錄' : '新增收支'}
+              </h3>
+              <p className="text-emerald-100 text-sm">
+                {editingTransaction ? '修改現有交易資料' : '記錄新的收入或支出'}
+              </p>
+            </div>
+          </div>
+          {editingTransaction && (
+            <button
+              onClick={onCancelEdit}
+              className="p-2 bg-white/20 backdrop-blur-sm hover:bg-white/30 rounded-xl transition-colors"
+            >
+              <X className="w-5 h-5 text-white" />
+            </button>
+          )}
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="p-6 space-y-5">
-        {/* Type Selection */}
+        {/* 收支類型選擇 */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">
+          <label className="block text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+            <Tag className="w-4 h-4 text-slate-400" />
             收支類型
           </label>
           <div className="grid grid-cols-2 gap-3">
@@ -215,34 +200,35 @@ const TransactionForm = ({ editingTransaction, onCancelEdit, onSuccess }) => {
               type="button"
               onClick={() => setFormData(prev => ({ ...prev, type: 'income' }))}
               disabled={loading}
-              className={`py-3 px-4 rounded-xl border-2 font-medium transition-all ${
+              className={`py-4 px-4 rounded-xl border-2 font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
                 formData.type === 'income'
-                  ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                  : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                  ? 'border-emerald-500 bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-700 shadow-md shadow-emerald-500/10'
+                  : 'border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/30 text-slate-600'
               }`}
             >
-              <span className="mr-2">💰</span>
-              收入
+              <span className="text-xl">💰</span>
+              <span>收入</span>
             </button>
             <button
               type="button"
               onClick={() => setFormData(prev => ({ ...prev, type: 'expense' }))}
               disabled={loading}
-              className={`py-3 px-4 rounded-xl border-2 font-medium transition-all ${
+              className={`py-4 px-4 rounded-xl border-2 font-semibold transition-all duration-200 flex items-center justify-center gap-2 ${
                 formData.type === 'expense'
-                  ? 'border-rose-500 bg-rose-50 text-rose-700'
-                  : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                  ? 'border-rose-500 bg-gradient-to-br from-rose-50 to-pink-50 text-rose-700 shadow-md shadow-rose-500/10'
+                  : 'border-slate-200 hover:border-rose-300 hover:bg-rose-50/30 text-slate-600'
               }`}
             >
-              <span className="mr-2">💸</span>
-              支出
+              <span className="text-xl">💸</span>
+              <span>支出</span>
             </button>
           </div>
         </div>
 
-        {/* Category */}
+        {/* 分類 */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">
+          <label className="block text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+            <span className="text-slate-400">🏷️</span>
             分類
           </label>
           <select
@@ -251,7 +237,7 @@ const TransactionForm = ({ editingTransaction, onCancelEdit, onSuccess }) => {
             onChange={handleChange}
             disabled={loading}
             required
-            className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:border-primary-500 focus:ring-2 focus:ring-primary-200 bg-white"
+            className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all bg-white font-medium"
           >
             {categories.map(cat => (
               <option key={cat.id} value={cat.id}>
@@ -261,26 +247,31 @@ const TransactionForm = ({ editingTransaction, onCancelEdit, onSuccess }) => {
           </select>
         </div>
 
-        {/* Amount and Date */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* 金額和日期 */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
+            <label className="block text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <Calculator className="w-4 h-4 text-slate-400" />
               金額 (NT$)
             </label>
-            <input
-              type="number"
-              name="amount"
-              value={formData.amount}
-              onChange={handleChange}
-              min="1"
-              required
-              disabled={loading}
-              placeholder="請輸入金額"
-              className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:border-primary-500 focus:ring-2 focus:ring-primary-200"
-            />
+            <div className="relative">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-medium">$</span>
+              <input
+                type="number"
+                name="amount"
+                value={formData.amount}
+                onChange={handleChange}
+                min="1"
+                required
+                disabled={loading}
+                placeholder="0"
+                className="w-full pl-8 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all font-semibold text-lg"
+              />
+            </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
+            <label className="block text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-slate-400" />
               日期
             </label>
             <input
@@ -290,43 +281,47 @@ const TransactionForm = ({ editingTransaction, onCancelEdit, onSuccess }) => {
               onChange={handleChange}
               required
               disabled={loading}
-              className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:border-primary-500 focus:ring-2 focus:ring-primary-200"
+              className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all font-medium"
             />
           </div>
         </div>
 
-        {/* Note */}
+        {/* 備註 */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">
-            備註 <span className="text-slate-400">(選填)</span>
+          <label className="block text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+            <FileText className="w-4 h-4 text-slate-400" />
+            備註 <span className="text-slate-400 font-normal text-xs">(選填)</span>
           </label>
           <textarea
             name="note"
             value={formData.note}
             onChange={handleChange}
-            rows={2}
+            rows={3}
             disabled={loading}
-            placeholder={formData.type === 'income' ? '例如：101號房、3瓶果醬...' : '例如：Costco採購、有機肥料...'}
-            className="w-full px-4 py-3 border border-slate-200 rounded-xl focus:border-primary-500 focus:ring-2 focus:ring-primary-200 resize-none"
+            placeholder={formData.type === 'income' ? '例如：101號房住宿、3瓶有機果醬...' : '例如：Costco採購清潔用品、有機肥料訂購...'}
+            className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all resize-none"
           />
         </div>
 
-        {/* Error */}
+        {/* 錯誤訊息 */}
         {error && (
-          <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl">
+          <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-3">
+            <div className="w-5 h-5 rounded-full bg-rose-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <span className="text-rose-600 text-xs font-bold">!</span>
+            </div>
             <p className="text-sm text-rose-600">{error}</p>
           </div>
         )}
 
-        {/* Submit Button */}
+        {/* 提交按鈕 */}
         <button
           type="submit"
           disabled={loading}
-          className={`w-full py-3 px-4 rounded-xl font-medium text-white shadow-lg transition-all flex items-center justify-center gap-2 ${
+          className={`w-full py-4 px-4 rounded-xl font-semibold text-white shadow-lg transition-all duration-200 flex items-center justify-center gap-2 ${
             formData.type === 'income'
-              ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600'
-              : 'bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-700 hover:to-rose-600'
-          } disabled:opacity-50`}
+              ? 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-emerald-500/30'
+              : 'bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 shadow-rose-500/30'
+          } disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none`}
         >
           {loading ? (
             <>

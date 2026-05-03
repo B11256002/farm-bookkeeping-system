@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
-import { Sprout, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react'
+import { Sprout, Lock, Eye, EyeOff, ArrowRight, Sun, Cloud } from 'lucide-react'
 
 const Login = () => {
   const { login } = useAuth()
@@ -27,48 +27,81 @@ const Login = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50 p-4">
-      <div className="w-full max-w-md">
-        {/* Logo Section */}
+    <div className="min-h-screen animated-gradient flex items-center justify-center p-4 relative overflow-hidden">
+      {/* 裝飾性背景元素 */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {/* 太陽 */}
+        <div className="absolute top-10 right-10 w-24 h-24 opacity-20">
+          <Sun className="w-full h-full text-yellow-500 animate-pulse-slow" />
+        </div>
+        
+        {/* 雲朵 */}
+        <div className="absolute top-20 left-20 opacity-10 animate-float">
+          <Cloud className="w-32 h-32 text-blue-400" />
+        </div>
+        <div className="absolute top-40 right-1/4 opacity-10 animate-float" style={{animationDelay: '1s'}}>
+          <Cloud className="w-24 h-24 text-blue-400" />
+        </div>
+        
+        {/* 背景圓形裝飾 */}
+        <div className="decoration-blob bg-emerald-300 w-96 h-96 -top-20 -left-20"></div>
+        <div className="decoration-blob bg-yellow-200 w-80 h-80 -bottom-20 -right-20"></div>
+        <div className="decoration-blob bg-blue-200 w-64 h-64 top-1/2 left-1/3"></div>
+        
+        {/* 農作物圖案裝飾 */}
+        <div className="absolute bottom-10 left-10 text-9xl opacity-5 select-none">🌾</div>
+        <div className="absolute top-1/3 right-10 text-8xl opacity-5 select-none">🌻</div>
+        <div className="absolute bottom-20 right-1/4 text-7xl opacity-5 select-none">🌱</div>
+      </div>
+
+      <div className="w-full max-w-md relative z-10">
+        {/* Logo 區塊 */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl shadow-lg mb-4">
-            <Sprout className="w-10 h-10 text-white" />
+          <div className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 rounded-3xl shadow-2xl shadow-emerald-500/40 mb-6 transform hover:scale-105 transition-transform duration-300">
+            <Sprout className="w-12 h-12 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-800 mb-1">
+          <h1 className="text-3xl font-bold text-slate-800 mb-2 title-decoration">
             農場民宿收支系統
           </h1>
-          <p className="text-slate-500">Farm Homestay Bookkeeping</p>
+          <p className="text-slate-600 font-medium">Farm Homestay Bookkeeping</p>
+          <div className="flex items-center justify-center gap-2 mt-3 text-sm text-slate-500">
+            <span>🏠 民宿管理</span>
+            <span className="text-slate-300">•</span>
+            <span>🌾 農產追蹤</span>
+            <span className="text-slate-300">•</span>
+            <span>📊 財務分析</span>
+          </div>
         </div>
 
-        {/* Login Card */}
-        <div className="bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+        {/* 登入卡片 */}
+        <div className="glass-card rounded-3xl overflow-hidden">
           <div className="p-8">
-            <div className="text-center mb-6">
-              <h2 className="text-lg font-semibold text-slate-800">管理員登入</h2>
-              <p className="text-sm text-slate-500 mt-1">請輸入密碼以繼續</p>
+            <div className="text-center mb-8">
+              <h2 className="text-xl font-bold text-slate-800 mb-1">歡迎回來</h2>
+              <p className="text-slate-500 text-sm">請輸入密碼以管理您的農場財務</p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  密碼
+                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                  管理員密碼
                 </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Lock className="h-5 w-5 text-slate-400" />
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <Lock className="h-5 w-5 text-slate-400 group-focus-within:text-emerald-500 transition-colors" />
                   </div>
                   <input
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="block w-full pl-10 pr-10 py-3 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 transition-all"
-                    placeholder="請輸入管理員密碼"
+                    className="block w-full pl-11 pr-11 py-3.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all duration-200"
+                    placeholder="請輸入您的密碼"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
                   >
                     {showPassword ? (
                       <EyeOff className="h-5 w-5" />
@@ -80,15 +113,18 @@ const Login = () => {
               </div>
 
               {error && (
-                <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg">
-                  <p className="text-sm text-rose-600 text-center">{error}</p>
+                <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-3 animate-fade-in">
+                  <div className="w-5 h-5 rounded-full bg-rose-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-rose-600 text-xs font-bold">!</span>
+                  </div>
+                  <p className="text-sm text-rose-600">{error}</p>
                 </div>
               )}
 
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-primary-600 to-primary-500 hover:from-primary-700 hover:to-primary-600 text-white font-medium rounded-xl shadow-lg shadow-primary-500/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 py-4 px-4 btn-farm text-white font-semibold rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <>
@@ -97,7 +133,7 @@ const Login = () => {
                   </>
                 ) : (
                   <>
-                    登入系統
+                    進入系統
                     <ArrowRight className="w-5 h-5" />
                   </>
                 )}
@@ -105,37 +141,41 @@ const Login = () => {
             </form>
           </div>
 
-          {/* Footer */}
-          <div className="bg-slate-50 px-8 py-4 border-t border-slate-100">
-            <p className="text-xs text-center text-slate-500">
-              預設密碼：<span className="font-mono bg-slate-200 px-2 py-0.5 rounded">farm123</span>
-              <br />
-              <span className="text-slate-400">請於 .env 檔案中修改為您的安全密碼</span>
-            </p>
+          {/* 底部資訊 */}
+          <div className="bg-slate-50/80 px-8 py-4 border-t border-slate-100">
+            <div className="text-center">
+              <p className="text-xs text-slate-500 mb-2">
+                預設密碼：<code className="bg-white px-2 py-1 rounded-md border border-slate-200 font-mono text-slate-700">0000</code>
+              </p>
+              <p className="text-xs text-slate-400">
+                
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Features */}
-        <div className="mt-8 grid grid-cols-3 gap-4 text-center">
-          <div className="p-4">
-            <div className="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-2">
-              <span className="text-xl">📊</span>
+        {/* 功能特色卡片 */}
+        <div className="mt-8 grid grid-cols-3 gap-3">
+          {[
+            { icon: '📊', title: '收支分析', desc: '清晰圖表' },
+            { icon: '🏠', title: '民宿管理', desc: '訂房追蹤' },
+            { icon: '🌾', title: '農產銷售', desc: '品項紀錄' },
+          ].map((feature, index) => (
+            <div 
+              key={index}
+              className="glass-card rounded-2xl p-4 text-center hover-float cursor-default"
+            >
+              <div className="text-3xl mb-2">{feature.icon}</div>
+              <h3 className="text-sm font-semibold text-slate-800 mb-0.5">{feature.title}</h3>
+              <p className="text-xs text-slate-500">{feature.desc}</p>
             </div>
-            <p className="text-xs text-slate-600">收支分析</p>
-          </div>
-          <div className="p-4">
-            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
-              <span className="text-xl">🏠</span>
-            </div>
-            <p className="text-xs text-slate-600">民宿管理</p>
-          </div>
-          <div className="p-4">
-            <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-2">
-              <span className="text-xl">🌾</span>
-            </div>
-            <p className="text-xs text-slate-600">農產追蹤</p>
-          </div>
+          ))}
         </div>
+
+        {/* 版權資訊 */}
+        <p className="text-center text-xs text-slate-400 mt-8">
+          © 現代化農場財務管理
+        </p>
       </div>
     </div>
   )
